@@ -1,0 +1,138 @@
+body {
+  margin: 0;
+  font-family: "Poppins", Arial;
+  background: linear-gradient(to right, #667eea, #764ba2);
+  min-height: 100vh;
+  color: #333;
+}
+
+/* ---------- NAVBAR ---------- */
+.navbar {
+  background: #fff;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.navbar .brand {
+  font-size: 22px;
+  font-weight: bold;
+  color: #764ba2;
+}
+
+.navbar .links a, .navbar span {
+  margin-left: 20px;
+  text-decoration: none;
+  color: #555;
+  font-weight: 500;
+}
+
+.logout {
+  color: red;
+}
+
+/* ---------- MAIN CONTAINER ---------- */
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 10px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 700px;
+  box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+}
+
+.title {
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 14px;
+  color: #777;
+  margin-bottom: 15px;
+}
+
+/* ---------- CHAT ---------- */
+.chat-box {
+  height: 380px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #f4f4f4;
+  padding: 15px;
+  margin-bottom: 12px;
+}
+
+.msg {
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  max-width: 80%;
+  font-size: 14px;
+}
+
+.you {
+  background: #667eea;
+  color: white;
+  margin-left: auto;
+}
+
+.bot {
+  background: #ddd;
+}
+
+/* ---------- INPUT ---------- */
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+.btn {
+  background: #667eea;
+  border: none;
+  padding: 12px 22px;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.tip {
+  font-size: 12px;
+  text-align: center;
+  color: #666;
+  margin-top: 10px;
+}
+
+/* ---------- DASHBOARD & MOOD ---------- */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+  gap: 20px;
+}
+
+.stat {
+  background: linear-gradient(to right, #667eea, #764ba2);
+  color: white;
+  padding: 25px;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 18px;
+}
+
+

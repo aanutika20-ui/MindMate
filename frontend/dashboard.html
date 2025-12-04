@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>MindMate Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">MindMate</div>
+    <div class="links">
+      <span id="welcome" class="small"></span>
+      <a href="index.html">Chat</a>
+      <a href="mood.html">Mood</a>
+      <a href="#" onclick="logout()" class="logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <h3>Dashboard</h3>
+    <div class="flex-row">
+      <div class="card panel">
+        <h4>Recent Moods</h4>
+        <canvas id="moodChart"></canvas>
+      </div>
+      <div class="card panel">
+        <h4>Recent Chat (latest 5)</h4>
+        <div id="recentChat" style="max-height:300px; overflow:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const user = getUser();
+    if (!user.userId) window.location.href = "login.html";
+    document.getElementById("welcome").innerText = "Hi, " + user.username;
+
+    async function loadDashboard(){
+      const moodsRes = await apiGet("/moods/" + user.userId);
+      const chatRes = await apiGet("/chat-history/" + user.userId);
+
+      const moods = (moodsRes.moods || []).slice(0, 20).reverse();
+      const labels = moods.map(m => new Date(m.createdAt).toLocaleString());
+      const data = moods.map(m => {
+        const map = { Happy: 4, Calm:3, Excited:5, Sad:1, Stressed:2 };
+        return map[m.mood] || 3;
+      });
+
+      const ctx = document.getElementById('moodChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets: [{ label: 'Mood (higher = better)', data, fill: true, backgroundColor: 'rgba(99,102,241,0.2)', borderColor:'#6366f1' }] },
+        options: { responsive:true, maintainAspectRatio:false }
+      });
+
+      // recent chat
+      const recentDiv = document.getElementById("recentChat");
+      if (chatRes.history) {
+        chatRes.history.slice(0,5).forEach(h => {
+          const p = document.createElement("p");
+          p.innerHTML = `<b>You:</b> ${h.userMessage}<br/><b>Bot:</b> ${h.botReply}<hr/>`;
+          recentDiv.appendChild(p);
+        });
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>MindMate Mood Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="navbar">
+    <div class="brand">MindMate</div>
+    <div class="links">
+      <span id="welcome" class="small"></span>
+      <a href="index.html">Chat</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="#" onclick="logout()" class="logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3>How are you feeling today?</h3>
+
+      <div class="mood-grid">
+        <button class="mood-btn" onclick="saveMood('Happy')">😊 Happy</button>
+        <button class="mood-btn" onclick="saveMood('Sad')">😔 Sad</button>
+        <button class="mood-btn" onclick="saveMood('Stressed')">😣 Stressed</button>
+        <button class="mood-btn" onclick="saveMood('Calm')">😌 Calm</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <textarea id="note" placeholder="Add an optional note... (how you felt / why) " style="width:100%; padding:10px; border-radius:8px; border:1px solid #e6eefc;"></textarea>
+        <button class="btn secondary" style="margin-top:8px;" onclick="submitMood()">Save Mood</button>
+        <p id="msg" class="small"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const welcome = document.getElementById("welcome");
+    const user = getUser();
+    if (!user.userId) window.location.href = "login.html";
+    welcome.innerText = "Hi, " + user.username;
+
+    async function saveMood(mood) {
+      document.getElementById("note").value = document.getElementById("note").value || "";
+      document.getElementById("note").focus();
+      document.getElementById("note").value = document.getElementById("note").value; // noop
+      // quick single-click convenience: set mood and submit
+      await logMood(mood, document.getElementById("note").value);
+    }
+
+    async function submitMood(){
+      const mood = prompt("Type mood (e.g., 'Anxious', 'Happy'):");
+      if (!mood) return;
+      await logMood(mood, document.getElementById("note").value);
+    }
+
+    async function logMood(mood, note){
+      const res = await apiPost("/log-mood", { userId: user.userId, mood, note });
+      document.getElementById("msg").innerText = res.message || (res.success ? "Saved!" : "Error");
+    }
+  </script>
+</body>
+</html>

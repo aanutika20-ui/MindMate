@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>MindMate Chat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <div class="brand">MindMate AI</div>
+    <div class="links">
+      <span id="welcome" class="small"></span>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="mood.html">Mood</a>
+      <a href="#" onclick="logout()" class="logout">Logout</a>
+    </div>
+  </div>
+
+  <!-- MAIN CHAT CONTAINER -->
+  <div class="container">
+    <div class="card chat-area">
+
+      <h2 class="title">💬 Chat with MindMate</h2>
+      <p class="subtitle">Talk freely. Your emotions matter.</p>
+
+      <div id="chat-box" class="chat-box"></div>
+
+      <div class="input-row">
+        <input id="user-input" placeholder="How are you feeling today?">
+        <button class="btn" id="send-btn">Send</button>
+      </div>
+
+      <div class="tip">Your conversations are saved securely to your account.</div>
+
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const chatBox = document.getElementById("chat-box");
+    const input = document.getElementById("user-input");
+    const sendBtn = document.getElementById("send-btn");
+    const welcome = document.getElementById("welcome");
+
+    const user = getUser();
+
+    if (!user.userId) {
+      window.location.href = "login.html";
+    } else {
+      welcome.innerText = "Hi, " + user.username;
+      loadChatHistory();
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    input.addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
+
+    function appendMsg(text, cls){
+      const d = document.createElement("div");
+      d.className = "msg " + cls;
+      d.innerText = text;
+      chatBox.appendChild(d);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    async function sendMessage(){
+      const message = input.value.trim();
+      if (!message) return;
+
+      appendMsg("You: " + message, "you");
+      input.value = "";
+
+      try {
+        const res = await apiPost("/chat", { userId: user.userId, message });
+        appendMsg("MindMate: " + res.reply, "bot");
+      } catch (e) {
+        appendMsg("MindMate: Error contacting server", "bot");
+      }
+    }
+
+    async function loadChatHistory(){
+      const res = await apiGet("/chat-history/" + user.userId);
+      if (res.success) {
+        res.history.reverse().forEach(h => {
+          appendMsg("You: " + h.userMessage, "you");
+          appendMsg("MindMate: " + h.botReply, "bot");
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>
